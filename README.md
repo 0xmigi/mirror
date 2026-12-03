@@ -20,4 +20,4 @@ Accounts, both read-only:
 0. this program's ProgramData
 1. the recipe: the otter-verify PDA `["otter_verify", upgrade authority, program id]`
 
-Build: `solana-verify build`
+Build: `solana-verify build --library-name mirror --arch v3` (devnet only accepts SBPF v3)
