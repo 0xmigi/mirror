@@ -1,0 +1,29 @@
+[package]
+name = "mirror"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/0xmigi/mirror"
+description = "A Solana program that fingerprints its own code and prints where its source is"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[features]
+no-entrypoint = []
+
+[dependencies]
+pinocchio = "=0.12.0"
+solana-address = { version = "=2.9.1", default-features = false, features = ["decode"] }
+solana-security-txt = "=1.1.3"
+
+[workspace.metadata.cli]
+solana = "4.1.0"
+
+[lints.rust]
+unexpected_cfgs = { level = "allow" }
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
