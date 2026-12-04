@@ -3,6 +3,7 @@
 //! Call it and it logs
 //!   code    the sha256 of its own deployed bytes, the same fingerprint
 //!           solana-verify computes
+//!   slot    the slot those bytes were deployed in
 //!   source  the repository its upgrade authority's verification recipe names
 //!   commit  the commit that recipe names
 //! and returns the sha256 as return data. It holds no state and moves no money.
@@ -67,6 +68,7 @@ pub fn process(program_id: &Address, accounts: &mut [AccountView], _data: &[u8])
     }
     let hash = sha256(trim_zeros(&bytes[HEADER..]));
     log_hex(&hash);
+    log_slot(&bytes[4..12]);
 
     // where the upgrade authority says that code came from
     if bytes[12] != 1 {
@@ -125,6 +127,21 @@ fn log_hex(hash: &[u8; 32]) {
         hex[i * 2 + 1] = DIGITS[(b & 15) as usize];
     }
     log_pair(b"code ", &hex);
+}
+
+fn log_slot(le: &[u8]) {
+    let mut n = le.iter().rev().fold(0u64, |n, b| n << 8 | *b as u64);
+    let mut digits = [b'0'; 20];
+    let mut at = digits.len();
+    loop {
+        at -= 1;
+        digits[at] = b'0' + (n % 10) as u8;
+        n /= 10;
+        if n == 0 {
+            break;
+        }
+    }
+    log_pair(b"slot ", &digits[at..]);
 }
 
 #[cfg(any(target_os = "solana", target_arch = "bpf"))]
