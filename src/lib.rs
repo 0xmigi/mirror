@@ -7,6 +7,7 @@
 //!   source  the repository its upgrade authority's verification recipe names
 //!   commit  the commit that recipe names
 //!   tool    the solana-verify version that wrote the recipe
+//!   authority  the key that may change the code, as hex
 //! and returns the sha256 as return data. It holds no state and moves no money.
 //!
 //! It does not prove the repository builds to those bytes. A program cannot
@@ -89,6 +90,7 @@ pub fn process(program_id: &Address, accounts: &mut [AccountView], _data: &[u8])
     log_pair(b"source ", url);
     log_pair(b"commit ", commit);
     log_pair(b"tool ", version);
+    log_hex_line(b"authority ", authority);
 
     set_return(&hash);
     Ok(())
@@ -122,13 +124,17 @@ fn log_pair(label: &[u8], text: &[u8]) {
 }
 
 fn log_hex(hash: &[u8; 32]) {
+    log_hex_line(b"code ", hash);
+}
+
+fn log_hex_line(label: &[u8], hash: &[u8]) {
     const DIGITS: &[u8; 16] = b"0123456789abcdef";
     let mut hex = [0u8; 64];
     for (i, b) in hash.iter().enumerate() {
         hex[i * 2] = DIGITS[(b >> 4) as usize];
         hex[i * 2 + 1] = DIGITS[(b & 15) as usize];
     }
-    log_pair(b"code ", &hex);
+    log_pair(label, &hex);
 }
 
 fn log_slot(le: &[u8]) {
