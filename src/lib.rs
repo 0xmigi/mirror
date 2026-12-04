@@ -6,6 +6,7 @@
 //!   slot    the slot those bytes were deployed in
 //!   source  the repository its upgrade authority's verification recipe names
 //!   commit  the commit that recipe names
+//!   tool    the solana-verify version that wrote the recipe
 //! and returns the sha256 as return data. It holds no state and moves no money.
 //!
 //! It does not prove the repository builds to those bytes. A program cannot
@@ -82,11 +83,12 @@ pub fn process(program_id: &Address, accounts: &mut [AccountView], _data: &[u8])
     }
     let recipe = recipe.try_borrow()?;
     let rest = recipe.get(RECIPE_STRINGS..).ok_or(ProgramError::Custom(WRONG_RECIPE))?;
-    let (_version, rest) = string(rest)?;
+    let (version, rest) = string(rest)?;
     let (url, rest) = string(rest)?;
     let (commit, _) = string(rest)?;
     log_pair(b"source ", url);
     log_pair(b"commit ", commit);
+    log_pair(b"tool ", version);
 
     set_return(&hash);
     Ok(())

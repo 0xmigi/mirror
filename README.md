@@ -2,13 +2,14 @@
 
 A Solana program that looks itself up.
 
-Call it and it logs four lines about itself:
+Call it and it logs five lines about itself:
 
 ```
 code   sha256 of its own deployed bytes, the same fingerprint solana-verify computes
 slot   the slot those bytes were deployed in
 source the repository its verification recipe names
 commit the commit that recipe names
+tool   the solana-verify version that wrote the recipe
 ```
 
 It also returns the sha256 as return data. It holds no state and moves no money.
